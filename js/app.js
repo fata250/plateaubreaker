@@ -27,9 +27,11 @@ function draw(lifts){
  });
 }
 $('demoBtn').onclick=()=>render(sampleWorkouts());
-$('connectBtn').onclick=async()=>{
- try{const r=await fetch('/api/hevy');if(!r.ok)throw 0;const d=await r.json();render(d.workouts)}
- catch{location.href='/api/oauth/start'}
-};
-// auto-run demo so judges see value instantly
-render(sampleWorkouts());
+async function loadReal(){
+ const r=await fetch('/api/hevy');if(!r.ok)throw 0;const d=await r.json();
+ if(!d.workouts?.length){render(sampleWorkouts());$('verdict').textContent='Connected ✓ — no workouts in your Hevy yet, showing demo athlete. Log a workout in Hevy and reconnect.';$('connectBtn').textContent='Connected ✓';return}
+ render(d.workouts);$('connectBtn').textContent='Connected ✓';
+}
+$('connectBtn').onclick=()=>loadReal().catch(()=>location.href='/api/oauth/start');
+if(new URLSearchParams(location.search).has('connected'))loadReal().catch(()=>render(sampleWorkouts()));
+else render(sampleWorkouts());
