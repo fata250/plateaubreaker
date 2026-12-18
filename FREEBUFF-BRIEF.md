@@ -1,0 +1,13 @@
+You are rebuilding PlateauBreaker in this repo (~/workspace/hevy-labs) for the Hevy Labs competition (€11,000, deadline 16 Jan 2027). The owner rejected the current version as generic AI slop. YOU must edit the code yourself now — do not just describe changes.
+
+Context: static frontend (index.html, css/styles.css, js/app.js, js/analytics.js, js/sample-data.js) + Vercel serverless api/ (OAuth start/callback, hevy proxy, routine write-back, webhook). Live at plateaubreaker.vercel.app. Demo mode auto-runs with synthetic 16-week athlete so judges see value with zero signup. Real OAuth: read-workout/read-routine/read-exercise/read-profile, redirect /api/oauth/callback, ?connected=1 auto-loads real workouts, empty-state message exists. Keep ALL of that working: demo, OAuth flow, api/ endpoints, routine write-back, share card, deload calendar. Do not break api/ contracts or env var names (HEVY_CLIENT_ID/SECRET).
+
+Your job: a premium, distinctive, non-slop redesign + real product depth. Specifically:
+1. Visual identity: ditch generic dark-gradient SaaS look. Pick a strong editorial/athletic direction (e.g. chalk-and-iron gym poster meets data journal): distinctive typography via system/font stack (no external CDN fonts that break offline — use local/system stacks creatively), a restrained palette with one signal color, real hierarchy, generous spacing, tabular numbers, fine rules/dividers instead of floating glass cards everywhere.
+2. Hero that explains in one line what it does and for whom, with the demo dashboard visible immediately (judges, zero signup). Clear Connect Hevy CTA + Live demo.
+3. Make the analytics feel expert, not templated: plateau cards with evidence (sessions, slope, last e1RM), prescription with exact loads/sets/reps and WHY, coach score explained, push:pull and muscle tonnage readable at a glance, e1RM chart legible with labels/legend/axes.
+4. Polish every state: loading, connected-empty, connected-with-data, error. Responsive down to mobile. Accessible contrast, focus states, semantic HTML.
+5. Keep it fast: no build step, no new dependencies, vanilla JS/CSS only.
+6. Update README.md/SUBMISSION.md only if features change.
+
+Work in small verified steps: after editing, run a quick syntax check on JS (node --check) and serve check if possible. When done, summarize exactly which files you changed and what a judge will see differently. Do not commit or push — I will verify, commit, and redeploy.
