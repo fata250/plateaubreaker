@@ -28,3 +28,10 @@ For real OAuth set env `HEVY_CLIENT_ID` / `HEVY_CLIENT_SECRET` (create app at de
 
 ## Roadmap
 Routine write-back (`modify-routine`) to push prescribed sessions into Hevy, deload auto-scheduling, body-measurement correlation, shareable progress cards.
+
+## v2 (2026-12-18)
+- Premium UI: score ring, gradient hero, prescription panel.
+- **Routine write-back**: "Send routine to Hevy" → `api/routine.js` POSTs the prescribed next session to `POST /v1/routines` with the user's OAuth token (needs `modify-routine` scope enabled on the Hevy app + reconnect; graceful 403 message otherwise). Always-available fallbacks: routine JSON download + copy prescription.
+- **Shareable progress card**: 1200×630 canvas card, PNG download + Web Share.
+- **4-week deload calendar**: Rebuild/Build/Deload/Test (or Build/Push/Deload/Test) with dates, % loads, .ics export.
+- Screenshots in `screenshots/` for the Labs submission.

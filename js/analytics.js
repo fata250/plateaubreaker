@@ -7,10 +7,11 @@ export function analyze(workouts){
  const ex={};let tonnage=0,sets=0;
  const sorted=[...workouts].sort((a,b)=>new Date(a.start_time)-new Date(b.start_time));
  for(const w of sorted)for(const e of w.exercises||[]){
-   ex[e.title]??={title:e.title,muscle:muscleOf(e),sessions:[],best:0,volume:0};
+   ex[e.title]??={title:e.title,muscle:muscleOf(e),templateId:e.exercise_template_id||null,sessions:[],best:0,volume:0};
    let best=0,vol=0,rpes=[];
    for(const s of e.sets||[]){if(s.type==='warmup')continue;const v=(s.weight_kg||0)*(s.reps||0);vol+=v;tonnage+=v;sets++;best=Math.max(best,e1rm(s.weight_kg||0,s.reps||0));if(s.rpe)rpes.push(s.rpe)}
-   if(best)ex[e.title].sessions.push({date:w.start_time,e1rm:best,vol,rpe:rpes.length?rpes.reduce((a,b)=>a+b)/rpes.length:null});
+   const topSet=(e.sets||[]).filter(x=>x.type!=='warmup').sort((a,b)=>e1rm(b.weight_kg||0,b.reps||0)-e1rm(a.weight_kg||0,a.reps||0))[0];
+   if(best)ex[e.title].sessions.push({date:w.start_time,e1rm:best,vol,topWeight:topSet?.weight_kg||0,topReps:topSet?.reps||0,rpe:rpes.length?rpes.reduce((a,b)=>a+b)/rpes.length:null});
    ex[e.title].best=Math.max(ex[e.title].best,best);ex[e.title].volume+=vol;
  }
  const lifts=Object.values(ex).map(l=>{
@@ -21,9 +22,10 @@ export function analyze(workouts){
    const rpeTrend=slope(s.slice(-6).filter(p=>p.rpe).map((p,i)=>[i,p.rpe]));
    const forecast=last+sl*8;
    let rx;
-   if(plateau)rx={action:'Break plateau',detail:`Add 2 back-off sets at ${Math.round(last*0.62/2.5)*2.5}kg × 8, pause reps 2s, deload in 2 weeks if e1RM stays flat.`};
-   else if(sl>0.8)rx={action:'Push',detail:`Add +2.5kg next session. Projected e1RM in 8 sessions: ${forecast.toFixed(1)}kg.`};
-   else rx={action:'Build',detail:`Hold load, add 1 rep to top set before adding weight.`};
+   const topW=s.at(-1)?.topWeight||last*0.8;
+   if(plateau)rx={action:'Break plateau',load:Math.round(topW*0.85/2.5)*2.5,sets:4,reps:8,detail:`Pause reps 2s at ${Math.round(topW*0.85/2.5)*2.5}kg × 8, then 2 back-off sets. Deload in 2 weeks if e1RM stays flat.`};
+   else if(sl>0.8)rx={action:'Push',load:Math.round((topW+2.5)/2.5)*2.5,sets:4,reps:6,detail:`Add +2.5kg → ${Math.round((topW+2.5)/2.5)*2.5}kg × 6. Projected e1RM in 8 sessions: ${forecast.toFixed(1)}kg.`};
+   else rx={action:'Build',load:Math.round(topW/2.5)*2.5,sets:4,reps:8,detail:`Hold ${Math.round(topW/2.5)*2.5}kg, add 1 rep to top set before adding weight.`};
    return{...l,slope:sl,plateau,rpeTrend,gain:first?((last-first)/first*100):0,last,forecast,rx};
  }).sort((a,b)=>b.volume-a.volume);
  const muscle={};for(const l of lifts)muscle[l.muscle]=(muscle[l.muscle]||0)+l.volume;

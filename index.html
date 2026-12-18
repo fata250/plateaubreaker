@@ -1,25 +1,63 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PlateauBreaker — AI Coach for Hevy</title>
+<meta name="description" content="Connect Hevy. PlateauBreaker finds why each lift stalled, prescribes your next session, writes it back as a Hevy routine, and plans your deload.">
+<meta property="og:title" content="PlateauBreaker — AI Coach for Hevy">
+<meta property="og:description" content="Your Hevy log knows why you stalled.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <link rel="stylesheet" href="css/styles.css"></head><body>
+<div class="glow"></div>
 <header><div class="logo">⚡ Plateau<span>Breaker</span></div>
-<nav><button id="demoBtn" class="primary">▶ Live demo</button>
-<button id="connectBtn">Connect Hevy</button></nav></header>
-<section class="hero"><h1>Your Hevy log knows<br>why you stalled.</h1>
-<p>PlateauBreaker reads your workouts via the Hevy API, detects plateaus with e1RM regression, spots push/pull imbalance and fatigue creep, then prescribes your next session — load, reps, and when to deload.</p>
-<div class="badges"><span>OAuth · read-workout</span><span>e1RM regression</span><span>Fatigue model</span><span>PR forecast</span></div></section>
+<nav><button id="demoBtn" class="ghost">▶ Live demo</button>
+<button id="connectBtn" class="primary">Connect Hevy</button></nav></header>
+<section class="hero">
+<div class="eyebrow">HEVY LABS · AI COACH</div>
+<h1>Your Hevy log knows<br><em>why you stalled.</em></h1>
+<p>PlateauBreaker reads your training via the Hevy API, detects plateaus with e1RM regression, spots push/pull imbalance and fatigue creep — then prescribes your next session and <b>writes it back into Hevy as a routine</b>.</p>
+<div class="badges"><span>🔐 OAuth · tokens server-side</span><span>📉 e1RM regression</span><span>🧠 Fatigue model</span><span>🔮 PR forecast</span><span>📤 Routine write-back</span><span>🗓️ Deload calendar</span></div>
+<div id="status" class="status" role="status"></div>
+</section>
 <main id="app" hidden>
  <div class="grid stats">
-  <div class="card"><label>Coach score</label><strong id="score">–</strong><small id="verdict"></small></div>
-  <div class="card"><label>Workouts analyzed</label><strong id="wcount">–</strong><small>via Hevy API shape</small></div>
+  <div class="card score-card"><div class="ring" id="ring"><strong id="score">–</strong></div><div><label>Coach score</label><br><small id="verdict"></small></div></div>
+  <div class="card"><label>Workouts analyzed</label><strong id="wcount">–</strong><small id="wsub">via Hevy API shape</small></div>
   <div class="card"><label>Total tonnage</label><strong id="tonnage">–</strong><small id="sets"></small></div>
   <div class="card"><label>Push : Pull</label><strong id="pushpull">–</strong><small id="ppnote"></small></div>
  </div>
+
+ <h2>🎯 Next session — prescribed for you</h2>
+ <div class="card prescription">
+  <div id="rxList"></div>
+  <div class="actions">
+   <button id="sendRoutine" class="primary">📤 Send routine to Hevy</button>
+   <button id="dlRoutine">⬇ Routine JSON</button>
+   <button id="copyRx">📋 Copy prescription</button>
+  </div>
+  <small id="routineMsg" class="msg"></small>
+ </div>
+
  <h2>🚨 Plateau alerts</h2><div id="plateaus" class="grid"></div>
+
+ <h2>🗓️ 4-week deload calendar</h2>
+ <div class="grid" id="calendar"></div>
+ <div class="actions"><button id="dlIcs">⬇ Add plan to calendar (.ics)</button></div>
+
  <h2>🏋️ Every lift, diagnosed</h2>
- <div class="card"><table id="lifts"><thead><tr><th>Lift</th><th>e1RM</th><th>Trend /session</th><th>Gain</th><th>Forecast +8</th><th>Prescription</th></tr></thead><tbody></tbody></table></div>
- <h2>💪 Muscle volume balance</h2><div class="card" id="muscles"></div>
- <h2>📈 e1RM trajectories</h2><div class="card"><canvas id="chart" width="1100" height="340"></canvas></div>
+ <div class="card tablewrap"><table id="lifts"><thead><tr><th>Lift</th><th>e1RM</th><th>Trend /session</th><th>Gain</th><th>Forecast +8</th><th>Prescription</th></tr></thead><tbody></tbody></table></div>
+
+ <div class="grid two">
+  <div><h2>💪 Muscle volume balance</h2><div class="card" id="muscles"></div></div>
+  <div><h2>📈 e1RM trajectories</h2><div class="card"><canvas id="chart" width="1100" height="420"></canvas></div></div>
+ </div>
+
+ <h2>🏆 Share your progress</h2>
+ <div class="card share">
+  <canvas id="shareCard" width="1200" height="630"></canvas>
+  <div class="actions">
+   <button id="dlCard" class="primary">⬇ Download progress card</button>
+   <button id="shareBtn">↗ Share</button>
+  </div>
+ </div>
 </main>
-<footer>Built for Hevy Labs · Demo uses a synthetic 16-week athlete in exact Hevy API format · Connect uses OAuth (read-workout) — tokens stay server-side</footer>
+<footer>Built for Hevy Labs · Demo = synthetic 16-week athlete in exact Hevy API format, no signup · Connect uses Hevy OAuth — tokens stay server-side in httpOnly cookies · Routine write-back needs the <code>modify-routine</code> scope</footer>
 <script type="module" src="js/app.js"></script></body></html>
