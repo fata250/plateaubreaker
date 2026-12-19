@@ -1,7 +1,7 @@
 // Exchange code -> tokens server-side; tokens never reach browser JS
 export default async function handler(req,res){
  const {code,state}=req.query;
- const cookie=Object.fromEntries((req.headers.cookie||'').split(';').map(s=>s.trim().split('=')));
+ const cookie=Object.fromEntries((req.headers.cookie||'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('=');return[s.slice(0,i).trim(),s.slice(i+1)]}));
  if(!code||state!==cookie.hevy_state)return res.status(400).send('Invalid state');
  const redirect=`https://${req.headers.host}/api/oauth/callback`;
  const r=await fetch('https://hevy.com/api/token',{method:'POST',
