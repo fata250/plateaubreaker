@@ -4,17 +4,17 @@
 <meta name="description" content="Connect Hevy. PlateauBreaker finds why each lift stalled, prescribes your next session, writes it back as a Hevy routine, and plans your deload.">
 <meta property="og:title" content="PlateauBreaker — AI Coach for Hevy">
 <meta property="og:description" content="Your Hevy log knows why you stalled.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
 <link rel="stylesheet" href="css/styles.css"></head><body>
 <div class="glow"></div>
-<header><div class="logo">⚡ Plateau<span>Breaker</span></div>
+<header><div class="logo"> Plateau<span>Breaker</span></div>
 <nav><button id="demoBtn" class="ghost">▶ Live demo</button>
 <button id="connectBtn" class="primary">Connect Hevy</button></nav></header>
 <section class="hero">
-<div class="eyebrow">HEVY LABS · AI COACH</div>
-<h1>Your Hevy log knows<br><em>why you stalled.</em></h1>
+<div class="eyebrow">Hevy Labs — Issue No.1 · The Plateau Edition</div>
+<h1>Your log knows<br><em>why you stalled.</em></h1>
 <p>PlateauBreaker reads your training via the Hevy API, detects plateaus with e1RM regression, spots push/pull imbalance and fatigue creep — then prescribes your next session and <b>writes it back into Hevy as a routine</b>.</p>
-<div class="badges"><span>🔐 OAuth · tokens server-side</span><span>📉 e1RM regression</span><span>🧠 Fatigue model</span><span>🔮 PR forecast</span><span>📤 Routine write-back</span><span>🗓️ Deload calendar</span></div>
+<div class="badges"><span> OAuth · tokens server-side</span><span> e1RM regression</span><span> Fatigue model</span><span> PR forecast</span><span> Routine write-back</span><span> Deload calendar</span></div>
 <div id="status" class="status" role="status"></div>
 </section>
 <main id="app" hidden>
@@ -25,7 +25,7 @@
   <div class="card"><label>Push : Pull</label><strong id="pushpull">–</strong><small id="ppnote"></small></div>
  </div>
 
- <h2>🎯 Next session — prescribed for you</h2>
+ <h2>Next session — prescribed for you</h2>
  <div class="card prescription">
   <div class="actions">
    <label>Goal <select id="goalSel"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="hypertrophy">Hypertrophy</option></select></label>
@@ -35,14 +35,23 @@
   <div id="rxList"></div>
   <small id="plateNote" class="msg"></small>
   <div class="actions">
-   <button id="sendRoutine" class="primary">📤 Send routine to Hevy</button>
+   <button id="sendRoutine" class="primary"> Send routine to Hevy</button>
    <button id="dlRoutine">⬇ Routine JSON</button>
-   <button id="copyRx">📋 Copy prescription</button>
+   <button id="copyRx"> Copy prescription</button>
   </div>
   <small id="routineMsg" class="msg"></small>
  </div>
 
- <h2>📊 Consistency &amp; readiness</h2>
+
+ <h2>Coach briefing</h2>
+ <div class="briefing" id="briefing"></div>
+ <h2>Plateau autopsy</h2>
+ <div class="card" id="autopsy"></div>
+ <h2>Test day — attempt ladder &amp; warm-up</h2>
+ <div class="card"><div id="ladder"></div><p class="ramp" id="ramp"></p></div>
+ <h2>Your 3-day split</h2>
+ <div class="grid" id="split"></div>
+ <h2>Consistency &amp; readiness</h2>
  <div class="grid stats">
   <div class="card"><label>Sessions / week</label><strong id="freq">–</strong><small id="freqNote"></small></div>
   <div class="card"><label>Weekly streak</label><strong id="streak">–</strong><small id="lastNote"></small></div>
@@ -50,26 +59,26 @@
   <div class="card"><label>Weekly tonnage trend</label><strong id="trend">–</strong><small id="trendNote"></small></div>
  </div>
  <div class="grid two">
-  <div><h2>🏆 PR board</h2><div class="card" id="prs"></div></div>
-  <div><h2>🧮 Weekly sets per muscle</h2><div class="card" id="muscleSets"></div></div>
+  <div><h2>PR board</h2><div class="card" id="prs"></div></div>
+  <div><h2>Weekly sets per muscle</h2><div class="card" id="muscleSets"></div></div>
  </div>
 
- <h2>🚨 Plateau alerts</h2><div id="plateaus" class="grid"></div>
+ <h2>Plateau alerts</h2><div id="plateaus" class="grid"></div>
 
- <h2>🗓️ 4-week deload calendar</h2>
+ <h2>4-week deload calendar</h2>
  <div class="grid" id="calendar"></div>
  <div class="actions"><button id="dlIcs">⬇ Add plan to calendar (.ics)</button></div>
 
- <h2>🏋️ Every lift, diagnosed</h2>
+ <h2>Every lift, diagnosed</h2>
  <div class="card tablewrap"><table id="lifts"><thead><tr><th>Lift</th><th>e1RM</th><th>Trend /session</th><th>Gain</th><th>Forecast +8</th><th>Prescription</th></tr></thead><tbody></tbody></table></div>
  <div class="actions"><button id="dlCsv">⬇ Download diagnosis CSV</button></div>
 
  <div class="grid two">
-  <div><h2>💪 Muscle volume balance</h2><div class="card" id="muscles"></div></div>
-  <div><h2>📈 e1RM trajectories</h2><div class="card"><canvas id="chart" width="1100" height="420"></canvas></div></div>
+  <div><h2>Muscle volume balance</h2><div class="card" id="muscles"></div></div>
+  <div><h2>e1RM trajectories</h2><div class="card"><canvas id="chart" width="1100" height="420"></canvas></div></div>
  </div>
 
- <h2>🏆 Share your progress</h2>
+ <h2>Share your progress</h2>
  <div class="card share">
   <canvas id="shareCard" width="1200" height="630"></canvas>
   <div class="actions">

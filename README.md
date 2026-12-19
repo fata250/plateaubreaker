@@ -43,3 +43,10 @@ Routine write-back (`modify-routine`) to push prescribed sessions into Hevy, del
 - **Weekly sets per muscle** — working sets/week over the last 4 weeks with Low/Optimal/High flags.
 - **Plate loading** — per-side plates for the top prescribed lift on a 20kg bar.
 - **Diagnosis CSV export** — every lift's e1RM, slope, plateau, gain, forecast, and prescription.
+
+## v4 (2026-12-19, DeepSeek V4 Flash via OmniRoute free-combo)
+- **Broadsheet redesign** — cream paper, ink rules, safety-orange signal, Georgia display + mono figures; no gradients/glass/emoji.
+- **Coach briefing** — blunt weekly summary with real numbers (score, plateau count, frequency change, RPE/fatigue, push:pull).
+- **Plateau autopsy** — per-lift cause diagnosis (fatigue / volume / intensity ceiling / inconsistency / adaptation) with evidence, fix protocol, timeline (`js/coach.js`).
+- **Test-day attempt ladder + warm-up ramp** — opener/second/third/stretch from e1RM (third capped at 100% when plateaued), full warm-up ramp to opener.
+- **3-day split builder** — Push/Pull/Legs distribution of top lifts.

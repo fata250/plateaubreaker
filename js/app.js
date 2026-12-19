@@ -1,5 +1,6 @@
 import{analyze}from'./analytics.js';import{sampleWorkouts}from'./sample-data.js';
 import{trainingInsights,adjustPrescription,diagnosisCsv,platePlan}from'./features.js';
+import{plateauAutopsy,warmupRamp,attemptLadder,coachBriefing,sessionSplit}from'./coach.js';
 const $=id=>document.getElementById(id);
 let current=null,mode='demo',currentWorkouts=[];
 const settings=()=>({goal:$('goalSel').value,readiness:$('readySel').value,increment:+$('incSel').value});
@@ -45,6 +46,21 @@ function renderInsights(workouts){
  const max=Math.max(...i.muscleSets.map(m=>m.setsPerWeek),1);
  $('muscleSets').innerHTML=i.muscleSets.length?i.muscleSets.map(m=>`<div class="bar"><span>${esc(m.muscle)}</span><i style="width:${Math.max(3,m.setsPerWeek/max*100)}%"></i><span>${m.setsPerWeek.toFixed(1)}/wk · ${m.status}</span></div>`).join('')+'<small>Working sets/week, last 4 weeks. Low &lt;6 · Optimal 6–20 · High &gt;20.</small>':'No recent sets.';
 }
+
+function renderCoach(r,workouts){
+ const ins=trainingInsights(workouts);
+ const b=coachBriefing(r,ins);
+ $('briefing').innerHTML=`<div class="eyebrow">This week, bluntly</div><h3>${esc(b.headline)}</h3><ul>${b.bullets.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ const au=plateauAutopsy(r,ins);
+ $('autopsy').innerHTML=au.length?au.map(x=>`<div class="autopsy"><b>${esc(x.title)}</b> — <span class="cause">${esc(x.cause)}</span><p>${esc(x.evidence)}</p><p><b>Fix:</b> ${esc(x.fix)}</p><small>${esc(x.timeline)}</small></div>`).join(''):'<p>No plateau to autopsy. Keep progressing.</p>';
+ const top=[...r.lifts].sort((x,y)=>y.last-x.last)[0];
+ if(top){const L=attemptLadder(top);
+  $('ladder').innerHTML=`<p><b>${esc(top.title)}</b> · e1RM ${top.last.toFixed(1)}kg${top.plateau?' · plateaued — third attempt capped at 100%':''}</p><div class="ladder">${[['Opener',L.opener],['Second',L.second],['Third',L.third],['Stretch',L.stretch]].map(([n,v])=>`<div><small>${n}</small><b>${v}kg</b></div>`).join('')}</div>`;
+  $('ramp').textContent='Warm-up ramp to opener: '+warmupRamp(L.opener).map(s=>`${s.weight}kg × ${s.reps} (${s.label})`).join('  →  ')+'  →  '+L.opener+'kg × 1';
+ }
+ $('split').innerHTML=sessionSplit(r).map(d=>`<div class="card split-day"><div class="wk">${esc(d.day)}</div><h3>${esc(d.focus)}</h3><p>${d.lifts.map(esc).join('<br>')||'—'}</p></div>`).join('');
+}
+
 function render(workouts,src='demo'){
  mode=src;currentWorkouts=workouts;const r=analyze(workouts);current=r;$('app').hidden=false;
  $('score').textContent=r.score;$('ring').style.setProperty('--p',r.score);
@@ -53,7 +69,7 @@ function render(workouts,src='demo'){
  $('tonnage').textContent=(r.tonnage/1000).toFixed(1)+' t';$('sets').textContent=r.sets+' working sets';
  $('pushpull').textContent=r.pushPull.toFixed(2)+' : 1';
  $('ppnote').textContent=r.pushPull>1.25?'Push-dominant — add rows/pulldowns':r.pushPull<0.8?'Pull-dominant — add pressing':'Balanced ✓';
- renderRx(r);renderInsights(workouts);
+ renderRx(r);renderInsights(workouts);renderCoach(r,workouts);
  $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert"><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(l.rx.detail)}</p></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
  $('calendar').innerHTML=calendarPlan(r).map((w,i)=>`<div class="card week ${w.cls}"><div class="wk">WEEK ${i+1} · ${w.date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div><h3>${w.name}</h3><div class="pct">${w.pct}%</div><small>of top loads · ${w.note}</small></div>`).join('');
  document.querySelector('#lifts tbody').innerHTML=r.lifts.map(l=>`<tr><td><b>${esc(l.title)}</b><br><small>${esc(l.muscle)}</small></td>
@@ -65,8 +81,8 @@ function render(workouts,src='demo'){
 }
 function draw(lifts){
  const c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
- x.strokeStyle='#ffffff14';for(let i=1;i<4;i++){x.beginPath();x.moveTo(50,c.height*i/4);x.lineTo(c.width-30,c.height*i/4);x.stroke()}
- const colors=['#3ddc84','#2ea8ff','#ffb86b','#ff7ab6','#b48cff'];
+ x.strokeStyle='#12121222';for(let i=1;i<4;i++){x.beginPath();x.moveTo(50,c.height*i/4);x.lineTo(c.width-30,c.height*i/4);x.stroke()}
+ const colors=['#d14e28','#121212','#8a6d1f','#3f6212','#5b3a8e'];
  lifts.forEach((l,li)=>{
   const pts=l.sessions.map(s=>s.e1rm);if(pts.length<2)return;
   const min=Math.min(...pts)*0.92,max=Math.max(...pts)*1.05;
@@ -80,18 +96,18 @@ function draw(lifts){
 }
 function drawShare(r){
  const c=$('shareCard'),x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#0a101d');g.addColorStop(1,'#0d1f1a');
+ const g=x.createLinearGradient(0,0,1200,630);g.addColorStop(0,'#f4efe4');g.addColorStop(1,'#e9e0cb');
  x.fillStyle=g;x.fillRect(0,0,1200,630);
- x.fillStyle='#3ddc84';x.font='900 34px sans-serif';x.fillText('⚡ PlateauBreaker',64,84);
- x.fillStyle='#93a3bf';x.font='600 22px sans-serif';x.fillText('AI COACH FOR HEVY',66,122);
- x.fillStyle='#fff';x.font='900 150px sans-serif';x.fillText(r.score,60,300);
- x.font='700 30px sans-serif';x.fillStyle='#3ddc84';x.fillText('COACH SCORE / 100',66,350);
- x.fillStyle='#c7d2e6';x.font='500 27px sans-serif';
+ x.fillStyle='#d14e28';x.font='900 34px Georgia,serif';x.fillText('PlateauBreaker',64,84);
+ x.fillStyle='#555';x.font='600 22px sans-serif';x.fillText('AI COACH FOR HEVY',66,122);
+ x.fillStyle='#121212';x.font='900 150px Georgia,serif';x.fillText(r.score,60,300);
+ x.font='700 30px sans-serif';x.fillStyle='#d14e28';x.fillText('COACH SCORE / 100',66,350);
+ x.fillStyle='#222';x.font='500 27px sans-serif';
  const top=[...r.lifts].sort((a,b)=>b.gain-a.gain).slice(0,3);
  top.forEach((l,i)=>x.fillText(`↗ ${l.title}  +${l.gain.toFixed(1)}%  →  ${l.last.toFixed(0)}kg e1RM`,64,430+i*52));
- x.fillStyle='#ffb86b';x.font='700 27px sans-serif';
+ x.fillStyle='#d14e28';x.font='700 27px sans-serif';
  x.fillText(`⚠ ${r.plateaus.length} plateau${r.plateaus.length===1?'':'s'} detected · ${(r.tonnage/1000).toFixed(1)}t lifted · ${r.workouts} workouts`,64,592);
- x.strokeStyle='#3ddc8455';x.lineWidth=3;x.strokeRect(24,24,1152,582);
+ x.strokeStyle='#121212';x.lineWidth=3;x.strokeRect(24,24,1152,582);
 }
 try{const saved=JSON.parse(localStorage.getItem('pb-settings')||'{}');
  if(saved.goal)$('goalSel').value=saved.goal;if(saved.readiness)$('readySel').value=saved.readiness;if(saved.increment)$('incSel').value=saved.increment;}catch{}
