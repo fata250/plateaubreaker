@@ -4,6 +4,7 @@
 <meta name="description" content="Connect Hevy. PlateauBreaker finds why each lift stalled, prescribes your next session, writes it back as a Hevy routine, and plans your deload.">
 <meta property="og:title" content="PlateauBreaker — AI Coach for Hevy">
 <meta property="og:description" content="Your Hevy log knows why you stalled.">
+<meta property="og:image" content="https://plateaubreaker.vercel.app/images/hero-deadlift.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
 <link rel="stylesheet" href="css/styles.css"></head><body>
 <div class="glow"></div>
@@ -16,6 +17,7 @@
 <p>PlateauBreaker reads your training via the Hevy API, detects plateaus with e1RM regression, spots push/pull imbalance and fatigue creep — then prescribes your next session and <b>writes it back into Hevy as a routine</b>.</p>
 <div class="badges"><span> OAuth · tokens server-side</span><span> e1RM regression</span><span> Fatigue model</span><span> PR forecast</span><span> Routine write-back</span><span> Deload calendar</span></div>
 <div id="status" class="status" role="status"></div>
+<figure class="photo hero-photo"><img src="images/hero-deadlift.webp" alt="Lifter holding a heavy deadlift at lockout, chalk dust in window light" width="1600" height="900" fetchpriority="high"><figcaption>Fig. 1 — The stall is in the log, not in you. Every plateau leaves evidence.</figcaption></figure>
 </section>
 <main id="app" hidden>
  <div class="grid stats">
@@ -44,10 +46,12 @@
 
 
  <h2>Coach briefing</h2>
- <div class="briefing" id="briefing"></div>
+ <div class="briefing-grid"><div class="briefing" id="briefing"></div>
+ <figure class="photo side-photo"><img src="images/chalk-logbook.webp" alt="Chalked hands gripping a barbell beside a training logbook" width="1200" height="900" loading="lazy"><figcaption>Fig. 2 — Chalk, knurling, and the logbook that tells the truth.</figcaption></figure></div>
  <h2>Plateau autopsy</h2>
  <div class="card" id="autopsy"></div>
  <h2>Test day — attempt ladder &amp; warm-up</h2>
+ <figure class="photo banner-photo"><img src="images/test-day.webp" alt="Athlete chalking hands over a loaded barbell before a max attempt" width="1600" height="900" loading="lazy"><figcaption>Fig. 3 — Test day: opener, second, third. No guessing under the bar.</figcaption></figure>
  <div class="card"><div id="ladder"></div><p class="ramp" id="ramp"></p></div>
  <h2>Your 3-day split</h2>
  <div class="grid" id="split"></div>
