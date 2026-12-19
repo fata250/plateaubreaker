@@ -62,3 +62,13 @@ canvas{max-width:100%;height:auto}
 .briefing-grid .photo{margin:0}
 .side-photo img{aspect-ratio:4/3.4;object-fit:cover}
 @media(max-width:820px){.briefing-grid{grid-template-columns:1fr}.banner-photo img{aspect-ratio:16/10}.hero-photo img{object-position:68% 50%}}
+
+/* exercise images in prescriptions / PR / autopsy */
+.ex-thumb{width:76px;height:96px;object-fit:cover;object-position:50% 32%;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--ink);flex:none}
+.ex-thumb-lg{width:104px;height:132px}
+.ex-thumb-sm{width:52px;height:66px;box-shadow:3px 3px 0 var(--ink)}
+.rx-row{grid-template-columns:auto 1fr auto!important;gap:1rem}
+.autopsy{display:flex;gap:1.1rem;align-items:flex-start}
+.lift-cell{display:flex;gap:.7rem;align-items:center}
+.alert{align-items:center}
+@media(max-width:560px){.ex-thumb{width:58px;height:74px}.ex-thumb-lg{width:76px;height:98px}.rx-row{grid-template-columns:auto 1fr!important}.rx-row .rx-load{grid-column:2}.autopsy{gap:.8rem}}

@@ -1,6 +1,7 @@
 import{analyze}from'./analytics.js';import{sampleWorkouts}from'./sample-data.js';
 import{trainingInsights,adjustPrescription,diagnosisCsv,platePlan}from'./features.js';
 import{plateauAutopsy,warmupRamp,attemptLadder,coachBriefing,sessionSplit}from'./coach.js';
+import{exerciseImg}from'./exercise-images.js';
 const $=id=>document.getElementById(id);
 let current=null,mode='demo',currentWorkouts=[];
 const settings=()=>({goal:$('goalSel').value,readiness:$('readySel').value,increment:+$('incSel').value});
@@ -25,7 +26,7 @@ function calendarPlan(r){
   return{name,pct,note,date:d,cls:name==='Deload'?'deload':name==='Test'?'test':''}});
 }
 function renderRx(r){
- $('rxList').innerHTML=prescription(r).map(l=>{const rx=rxOf(l);return `<div class="rx-row"><div><b>${esc(l.title)}</b><span class="tag ${rx.action.split(' ')[0].toLowerCase()}">${rx.action}</span><br><small>${esc(rx.detail)}</small></div><div class="rx-load">${rx.load}kg × ${rx.reps}<br><small>${rx.sets} sets</small></div></div>`}).join('');
+ $('rxList').innerHTML=prescription(r).map(l=>{const rx=rxOf(l);return `<div class="rx-row">${exerciseImg(l.title)}<div><b>${esc(l.title)}</b><span class="tag ${rx.action.split(' ')[0].toLowerCase()}">${rx.action}</span><br><small>${esc(rx.detail)}</small></div><div class="rx-load">${rx.load}kg × ${rx.reps}<br><small>${rx.sets} sets</small></div></div>`}).join('');
  const top=prescription(r)[0];
  if(top){const rx=rxOf(top),pp=platePlan(rx.load);
   $('plateNote').textContent=`Plate loading for ${top.title} ${rx.load}kg (20kg bar): `+(pp.plates.length?pp.plates.map(x=>`${x.count}×${x.plate}kg`).join(' + ')+' per side':'bar only')+(pp.achievable!==rx.load?` — closest loadable ${pp.achievable}kg`:'');}
@@ -42,7 +43,7 @@ function renderInsights(workouts){
        prior=wk.slice(-8,-4).reduce((a,w)=>a+w.tonnage,0)/Math.max(1,wk.slice(-8,-4).length);
  $('trend').textContent=(recent/1000).toFixed(1)+' t/wk';
  $('trendNote').textContent=prior?`${recent>=prior?'+':''}${((recent-prior)/prior*100).toFixed(0)}% vs prior 4 weeks`:'not enough history yet';
- $('prs').innerHTML=i.prs.length?i.prs.map(p=>`<div class="rx-row"><div><b>${esc(p.title)}</b><br><small>heaviest ${p.heaviestWeight}kg × ${p.heaviestReps} · best session ${(p.bestVolume/1000).toFixed(1)}t</small></div><div class="rx-load">${p.bestE1rm.toFixed(0)}kg<br><small>best e1RM</small></div></div>`).join(''):'No PRs yet — log a workout in Hevy.';
+ $('prs').innerHTML=i.prs.length?i.prs.map(p=>`<div class="rx-row">${exerciseImg(p.title)}<div><b>${esc(p.title)}</b><br><small>heaviest ${p.heaviestWeight}kg × ${p.heaviestReps} · best session ${(p.bestVolume/1000).toFixed(1)}t</small></div><div class="rx-load">${p.bestE1rm.toFixed(0)}kg<br><small>best e1RM</small></div></div>`).join(''):'No PRs yet — log a workout in Hevy.';
  const max=Math.max(...i.muscleSets.map(m=>m.setsPerWeek),1);
  $('muscleSets').innerHTML=i.muscleSets.length?i.muscleSets.map(m=>`<div class="bar"><span>${esc(m.muscle)}</span><i style="width:${Math.max(3,m.setsPerWeek/max*100)}%"></i><span>${m.setsPerWeek.toFixed(1)}/wk · ${m.status}</span></div>`).join('')+'<small>Working sets/week, last 4 weeks. Low &lt;6 · Optimal 6–20 · High &gt;20.</small>':'No recent sets.';
 }
@@ -52,7 +53,7 @@ function renderCoach(r,workouts){
  const b=coachBriefing(r,ins);
  $('briefing').innerHTML=`<div class="eyebrow">This week, bluntly</div><h3>${esc(b.headline)}</h3><ul>${b.bullets.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  const au=plateauAutopsy(r,ins);
- $('autopsy').innerHTML=au.length?au.map(x=>`<div class="autopsy"><b>${esc(x.title)}</b> — <span class="cause">${esc(x.cause)}</span><p>${esc(x.evidence)}</p><p><b>Fix:</b> ${esc(x.fix)}</p><small>${esc(x.timeline)}</small></div>`).join(''):'<p>No plateau to autopsy. Keep progressing.</p>';
+ $('autopsy').innerHTML=au.length?au.map(x=>`<div class="autopsy">${exerciseImg(x.title,'ex-thumb ex-thumb-lg')}<div><b>${esc(x.title)}</b> — <span class="cause">${esc(x.cause)}</span><p>${esc(x.evidence)}</p><p><b>Fix:</b> ${esc(x.fix)}</p><small>${esc(x.timeline)}</small></div></div>`).join(''):'<p>No plateau to autopsy. Keep progressing.</p>';
  const top=[...r.lifts].sort((x,y)=>y.last-x.last)[0];
  if(top){const L=attemptLadder(top);
   $('ladder').innerHTML=`<p><b>${esc(top.title)}</b> · e1RM ${top.last.toFixed(1)}kg${top.plateau?' · plateaued — third attempt capped at 100%':''}</p><div class="ladder">${[['Opener',L.opener],['Second',L.second],['Third',L.third],['Stretch',L.stretch]].map(([n,v])=>`<div><small>${n}</small><b>${v}kg</b></div>`).join('')}</div>`;
@@ -70,9 +71,9 @@ function render(workouts,src='demo'){
  $('pushpull').textContent=r.pushPull.toFixed(2)+' : 1';
  $('ppnote').textContent=r.pushPull>1.25?'Push-dominant — add rows/pulldowns':r.pushPull<0.8?'Pull-dominant — add pressing':'Balanced ✓';
  renderRx(r);renderInsights(workouts);renderCoach(r,workouts);
- $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert"><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(l.rx.detail)}</p></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
+ $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(l.rx.detail)}</p></div></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
  $('calendar').innerHTML=calendarPlan(r).map((w,i)=>`<div class="card week ${w.cls}"><div class="wk">WEEK ${i+1} · ${w.date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div><h3>${w.name}</h3><div class="pct">${w.pct}%</div><small>of top loads · ${w.note}</small></div>`).join('');
- document.querySelector('#lifts tbody').innerHTML=r.lifts.map(l=>`<tr><td><b>${esc(l.title)}</b><br><small>${esc(l.muscle)}</small></td>
+ document.querySelector('#lifts tbody').innerHTML=r.lifts.map(l=>`<tr><td><div class="lift-cell">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>${esc(l.title)}</b><br><small>${esc(l.muscle)}</small></div></div></td>
  <td>${l.last.toFixed(1)}kg</td><td class="${l.plateau?'flat':'up'}">${l.slope>=0?'+':''}${l.slope.toFixed(2)}kg ${l.plateau?'⚠ plateau':'↗'}</td>
  <td>${l.gain>=0?'+':''}${l.gain.toFixed(1)}%</td><td>${l.forecast.toFixed(1)}kg</td><td><b>${l.rx.action}:</b> ${esc(l.rx.detail)}</td></tr>`).join('');
  const max=Math.max(...Object.values(r.muscle),1);

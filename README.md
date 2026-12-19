@@ -50,3 +50,5 @@ Routine write-back (`modify-routine`) to push prescribed sessions into Hevy, del
 - **Plateau autopsy** — per-lift cause diagnosis (fatigue / volume / intensity ceiling / inconsistency / adaptation) with evidence, fix protocol, timeline (`js/coach.js`).
 - **Test-day attempt ladder + warm-up ramp** — opener/second/third/stretch from e1RM (third capped at 100% when plateaued), full warm-up ramp to opener.
 - **3-day split builder** — Push/Pull/Legs distribution of top lifts.
+
+- **Exercise photography** — generated newspaper-style image for each of the 12 demo lifts, shown in prescriptions, PR board, plateau autopsy, alerts and lift table; keyword mapping + fallback for real Hevy exercise names (`js/exercise-images.js`).
