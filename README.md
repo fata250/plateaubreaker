@@ -35,3 +35,11 @@ Routine write-back (`modify-routine`) to push prescribed sessions into Hevy, del
 - **Shareable progress card**: 1200×630 canvas card, PNG download + Web Share.
 - **4-week deload calendar**: Rebuild/Build/Deload/Test (or Build/Push/Deload/Test) with dates, % loads, .ics export.
 - Screenshots in `screenshots/` for the Labs submission.
+
+## v3 features (2026-12-19, Groq-built `js/features.js`)
+- **Adaptive prescription controls** — goal (strength/balanced/hypertrophy), readiness (fresh/normal/tired), and load step (1.25/2.5/5kg) instantly re-prescribe loads/sets/reps; settings persist in localStorage and flow into the Hevy routine write-back, routine JSON, and copy export.
+- **Consistency & readiness** — sessions/week (last 4 vs prior 4), weekly streak, days since last workout, weekly tonnage trend, average RPE + fatigue risk + RPE trend.
+- **PR board** — top 5 lifts by best e1RM with heaviest set and best-volume session.
+- **Weekly sets per muscle** — working sets/week over the last 4 weeks with Low/Optimal/High flags.
+- **Plate loading** — per-side plates for the top prescribed lift on a 20kg bar.
+- **Diagnosis CSV export** — every lift's e1RM, slope, plateau, gain, forecast, and prescription.

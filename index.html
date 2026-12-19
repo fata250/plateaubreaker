@@ -27,13 +27,31 @@
 
  <h2>🎯 Next session — prescribed for you</h2>
  <div class="card prescription">
+  <div class="actions">
+   <label>Goal <select id="goalSel"><option value="balanced">Balanced</option><option value="strength">Strength</option><option value="hypertrophy">Hypertrophy</option></select></label>
+   <label>Readiness <select id="readySel"><option value="normal">Normal</option><option value="fresh">Fresh</option><option value="tired">Tired</option></select></label>
+   <label>Load step <select id="incSel"><option value="1.25">1.25kg</option><option value="2.5" selected>2.5kg</option><option value="5">5kg</option></select></label>
+  </div>
   <div id="rxList"></div>
+  <small id="plateNote" class="msg"></small>
   <div class="actions">
    <button id="sendRoutine" class="primary">📤 Send routine to Hevy</button>
    <button id="dlRoutine">⬇ Routine JSON</button>
    <button id="copyRx">📋 Copy prescription</button>
   </div>
   <small id="routineMsg" class="msg"></small>
+ </div>
+
+ <h2>📊 Consistency &amp; readiness</h2>
+ <div class="grid stats">
+  <div class="card"><label>Sessions / week</label><strong id="freq">–</strong><small id="freqNote"></small></div>
+  <div class="card"><label>Weekly streak</label><strong id="streak">–</strong><small id="lastNote"></small></div>
+  <div class="card"><label>Readiness (avg RPE)</label><strong id="rpe">–</strong><small id="rpeNote"></small></div>
+  <div class="card"><label>Weekly tonnage trend</label><strong id="trend">–</strong><small id="trendNote"></small></div>
+ </div>
+ <div class="grid two">
+  <div><h2>🏆 PR board</h2><div class="card" id="prs"></div></div>
+  <div><h2>🧮 Weekly sets per muscle</h2><div class="card" id="muscleSets"></div></div>
  </div>
 
  <h2>🚨 Plateau alerts</h2><div id="plateaus" class="grid"></div>
@@ -44,6 +62,7 @@
 
  <h2>🏋️ Every lift, diagnosed</h2>
  <div class="card tablewrap"><table id="lifts"><thead><tr><th>Lift</th><th>e1RM</th><th>Trend /session</th><th>Gain</th><th>Forecast +8</th><th>Prescription</th></tr></thead><tbody></tbody></table></div>
+ <div class="actions"><button id="dlCsv">⬇ Download diagnosis CSV</button></div>
 
  <div class="grid two">
   <div><h2>💪 Muscle volume balance</h2><div class="card" id="muscles"></div></div>
