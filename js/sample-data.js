@@ -11,7 +11,7 @@ export function sampleWorkouts(){
  seed=42;const out=[];const now=Date.now();
  for(let week=15;week>=0;week--)for(let day=0;day<4;day++){
   const date=new Date(now-(week*7+day*2)*864e5);
-  const picks=LIFTS.filter((_,i)=>(i+day)%3!==0).slice(0,5);
+  const picks=Array.from({length:5},(_,i)=>LIFTS[(day*3+i)%LIFTS.length]);
   out.push({id:`demo-${week}-${day}`,title:['Push','Pull','Legs','Upper'][day],start_time:date.toISOString(),
    end_time:new Date(date.getTime()+65*6e4).toISOString(),
    exercises:picks.map(([title,muscle,base,gain,plateauWeek])=>{

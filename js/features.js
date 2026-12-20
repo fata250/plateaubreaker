@@ -244,12 +244,14 @@ export function adjustPrescription(lift, settings) {
   // round load to nearest increment
   load = Math.round(load / inc) * inc;
 
-  const detail = ((baseDetail ? baseDetail + ' ' : '') + notes.join(' '))
-    .replace(/\d+(?:\.\d+)?kg × \d+/, `${load}kg × ${reps}`);
+  let detail = ((baseDetail ? baseDetail + ' ' : '') + notes.join(' '))
+    .replace(/\d+(?:\.\d+)?kg × \d+/, `${load}kg × ${reps}`)
+    .replace(/(Hold |at |→ )\d+(?:\.\d+)?kg/, `$1${load}kg`);
+  if (!detail.includes(`${load}kg`)) detail = `${load}kg × ${reps} × ${sets} sets. ` + detail;
   return { action, load, sets, reps, detail };
 }
 
-export function diagnosisCsv(analysis) {
+export function diagnosisCsv(analysis, settings) {
   const header = [
     'lift',
     'muscle',
@@ -282,8 +284,9 @@ export function diagnosisCsv(analysis) {
       plateau,
       gain,
       forecast,
-      rx: { action, load, sets, reps },
+      rx: baseRx,
     } = l;
+    const { action, load, sets, reps } = settings ? adjustPrescription(l, settings) : baseRx;
     return [
       esc(title),
       esc(muscle),

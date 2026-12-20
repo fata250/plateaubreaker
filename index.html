@@ -16,6 +16,11 @@
 <h1>Your log knows<br><em>why you stalled.</em></h1>
 <p>PlateauBreaker reads your training via the Hevy API, detects plateaus with e1RM regression, spots push/pull imbalance and fatigue creep — then prescribes your next session and <b>writes it back into Hevy as a routine</b>.</p>
 <div class="badges"><span> OAuth · tokens server-side</span><span> e1RM regression</span><span> Fatigue model</span><span> PR forecast</span><span> Routine write-back</span><span> Deload calendar</span></div>
+<div class="card data-box"><b>Before you connect — how your Hevy data is used</b><ul>
+<li>We <b>read</b> your workouts, routines, exercises and profile to diagnose plateaus and prescribe your next session.</li>
+<li>Tokens stay <b>server-side in httpOnly cookies</b> — never sold, no ads, no tracking.</li>
+<li>We <b>write</b> a routine to Hevy only when you click “Send routine to Hevy” (<code>modify-routine</code> scope). Revoke anytime in Hevy.</li></ul>
+<small><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Demo below is synthetic data, no signup.</small></div>
 <div id="status" class="status" role="status"></div>
 <figure class="photo hero-photo"><img src="images/hero-deadlift.webp" alt="Lifter holding a heavy deadlift at lockout, chalk dust in window light" width="1600" height="900" fetchpriority="high"><figcaption>Fig. 1 — The stall is in the log, not in you. Every plateau leaves evidence.</figcaption></figure>
 </section>
@@ -91,5 +96,5 @@
   </div>
  </div>
 </main>
-<footer>Built for Hevy Labs · Demo = synthetic 16-week athlete in exact Hevy API format, no signup · Connect uses Hevy OAuth — tokens stay server-side in httpOnly cookies · Routine write-back needs the <code>modify-routine</code> scope</footer>
+<footer>Built for Hevy Labs · Demo = synthetic 16-week athlete in exact Hevy API format, no signup · Connect uses Hevy OAuth — tokens stay server-side in httpOnly cookies · Routine write-back needs the <code>modify-routine</code> scope · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Not affiliated with or endorsed by Hevy</footer>
 <script type="module" src="js/app.js"></script></body></html>

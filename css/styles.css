@@ -72,3 +72,10 @@ canvas{max-width:100%;height:auto}
 .lift-cell{display:flex;gap:.7rem;align-items:center}
 .alert{align-items:center}
 @media(max-width:560px){.ex-thumb{width:58px;height:74px}.ex-thumb-lg{width:76px;height:98px}.rx-row{grid-template-columns:auto 1fr!important}.rx-row .rx-load{grid-column:2}.autopsy{gap:.8rem}}
+
+/* pre-connect data explanation + legal pages */
+.data-box{text-align:left;max-width:760px;margin:0 auto 1.4rem}
+.data-box ul{margin:.6rem 0 .6rem 1.2rem}
+.data-box li{margin:.35rem 0}
+main .card p{margin:.5rem 0}
+footer a,header nav a{color:inherit}

@@ -71,11 +71,11 @@ function render(workouts,src='demo'){
  $('pushpull').textContent=r.pushPull.toFixed(2)+' : 1';
  $('ppnote').textContent=r.pushPull>1.25?'Push-dominant — add rows/pulldowns':r.pushPull<0.8?'Pull-dominant — add pressing':'Balanced ✓';
  renderRx(r);renderInsights(workouts);renderCoach(r,workouts);
- $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(l.rx.detail)}</p></div></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
+ $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(rxOf(l).detail)}</p></div></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
  $('calendar').innerHTML=calendarPlan(r).map((w,i)=>`<div class="card week ${w.cls}"><div class="wk">WEEK ${i+1} · ${w.date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div><h3>${w.name}</h3><div class="pct">${w.pct}%</div><small>of top loads · ${w.note}</small></div>`).join('');
  document.querySelector('#lifts tbody').innerHTML=r.lifts.map(l=>`<tr><td><div class="lift-cell">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>${esc(l.title)}</b><br><small>${esc(l.muscle)}</small></div></div></td>
  <td>${l.last.toFixed(1)}kg</td><td class="${l.plateau?'flat':'up'}">${l.slope>=0?'+':''}${l.slope.toFixed(2)}kg ${l.plateau?'⚠ plateau':'↗'}</td>
- <td>${l.gain>=0?'+':''}${l.gain.toFixed(1)}%</td><td>${l.forecast.toFixed(1)}kg</td><td><b>${l.rx.action}:</b> ${esc(l.rx.detail)}</td></tr>`).join('');
+ <td>${l.gain>=0?'+':''}${l.gain.toFixed(1)}%</td><td>${l.forecast.toFixed(1)}kg</td><td><b>${rxOf(l).action}:</b> ${esc(rxOf(l).detail)}<br><small>${rxOf(l).load}kg × ${rxOf(l).reps} × ${rxOf(l).sets} sets</small></td></tr>`).join('');
  const max=Math.max(...Object.values(r.muscle),1);
  $('muscles').innerHTML=Object.entries(r.muscle).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="bar"><span>${esc(m)}</span><i style="width:${Math.max(3,v/max*100)}%"></i><span>${(v/1000).toFixed(1)}t</span></div>`).join('');
  draw(r.lifts.slice(0,5));drawShare(r);
@@ -114,8 +114,8 @@ try{const saved=JSON.parse(localStorage.getItem('pb-settings')||'{}');
  if(saved.goal)$('goalSel').value=saved.goal;if(saved.readiness)$('readySel').value=saved.readiness;if(saved.increment)$('incSel').value=saved.increment;}catch{}
 for(const id of['goalSel','readySel','incSel'])$(id).onchange=()=>{
  try{localStorage.setItem('pb-settings',JSON.stringify(settings()))}catch{}
- if(current)renderRx(current);};
-$('dlCsv').onclick=()=>dl('plateaubreaker-diagnosis.csv',new Blob([diagnosisCsv(current)],{type:'text/csv'}));
+ if(current)render(currentWorkouts,mode);};
+$('dlCsv').onclick=()=>dl('plateaubreaker-diagnosis.csv',new Blob([diagnosisCsv(current,settings())],{type:'text/csv'}));
 $('demoBtn').onclick=()=>{render(sampleWorkouts());$('status').textContent='Demo athlete loaded — connect Hevy for your own data.'};
 $('sendRoutine').onclick=async()=>{
  const msg=$('routineMsg');msg.textContent='Sending routine to Hevy…';

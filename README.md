@@ -52,3 +52,9 @@ Routine write-back (`modify-routine`) to push prescribed sessions into Hevy, del
 - **3-day split builder** — Push/Pull/Legs distribution of top lifts.
 
 - **Exercise photography** — generated newspaper-style image for each of the 12 demo lifts, shown in prescriptions, PR board, plateau autopsy, alerts and lift table; keyword mapping + fallback for real Hevy exercise names (`js/exercise-images.js`).
+
+## v5 pre-submission fixes (2026-12-20)
+- Privacy (`privacy.html`) and Terms (`terms.html`) pages, linked from hero data box and footer.
+- Pre-connect data explanation box: what is read, httpOnly server-side tokens, write only on explicit click.
+- Prescription contradiction fixed: one adjusted prescription source (`adjustPrescription` with current goal/readiness/load-step) now feeds prescription panel, plateau alerts, lift table, routine write-back/JSON/copy, and diagnosis CSV; detail text load/reps match the adjusted numbers.
+- Demo generator rotates all 12 lifts (was 8 shown): 64 workouts, 12 lifts, coach score 52, 5 plateaus, 960 working sets.
