@@ -3,8 +3,8 @@ import{trainingInsights,adjustPrescription,diagnosisCsv,platePlan}from'./feature
 import{plateauAutopsy,warmupRamp,attemptLadder,coachBriefing,sessionSplit}from'./coach.js';
 import{exerciseImg}from'./exercise-images.js';
 const $=id=>document.getElementById(id);
-let current=null,mode='demo',currentWorkouts=[];
-const settings=()=>({goal:$('goalSel').value,readiness:$('readySel').value,increment:+$('incSel').value});
+let current=null,mode='demo',currentWorkouts=[],deloadActive=false,deloadReason='';
+const settings=()=>({goal:$('goalSel').value,readiness:$('readySel').value,increment:+$('incSel').value,deload:deloadActive});
 const rxOf=l=>adjustPrescription(l,settings());
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
@@ -20,12 +20,13 @@ function routinePayload(r){
 function calendarPlan(r){
  const hard=r.plateaus.length>=3||r.score<55;
  const base=hard?[['Rebuild',75,'Technique volume, pause reps on plateaued lifts.'],['Build',85,'Add a rep before adding load.'],['Deload',55,'Half volume, leave 4 reps in reserve.'],['Test',100,'Top singles on your main lifts — chase the PR.']]
- :[['Build',88,'Progress top sets +2.5kg where prescribed.'],['Push',95,'Heaviest week — back-off sets after top set.'],['Deload',55,'Half volume, leave 4 reps in reserve.'],['Test',100,'Top singles on your main lifts — chase the PR.']];
+ :[['Build',88,'Progress top sets where prescribed.'],['Push',95,'Heaviest week — back-off sets after top set.'],['Deload',55,'Half volume, leave 4 reps in reserve.'],['Test',100,'Top singles on your main lifts — chase the PR.']];
  const monday=new Date();monday.setDate(monday.getDate()+((8-monday.getDay())%7||7));
  return base.map(([name,pct,note],i)=>{const d=new Date(monday);d.setDate(d.getDate()+i*7);
   return{name,pct,note,date:d,cls:name==='Deload'?'deload':name==='Test'?'test':''}});
 }
 function renderRx(r){
+ const dn=$('deloadNote'); if(dn)dn.textContent=deloadActive?`⚠ Deload applied to Next Session — loads at 75%, no PUSH actions (${deloadReason}).`:'';
  $('rxList').innerHTML=prescription(r).map(l=>{const rx=rxOf(l);return `<div class="rx-row">${exerciseImg(l.title)}<div><b>${esc(l.title)}</b><span class="tag ${rx.action.split(' ')[0].toLowerCase()}">${rx.action}</span><br><small>${esc(rx.detail)}</small></div><div class="rx-load">${rx.load}kg × ${rx.reps}<br><small>${rx.sets} sets</small></div></div>`}).join('');
  const top=prescription(r)[0];
  if(top){const rx=rxOf(top),pp=platePlan(rx.load);
@@ -52,12 +53,12 @@ function renderCoach(r,workouts){
  const ins=trainingInsights(workouts);
  const b=coachBriefing(r,ins);
  $('briefing').innerHTML=`<div class="eyebrow">This week, bluntly</div><h3>${esc(b.headline)}</h3><ul>${b.bullets.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
- const au=plateauAutopsy(r,ins);
+ const au=plateauAutopsy(r,ins,rxOf);
  $('autopsy').innerHTML=au.length?au.map(x=>`<div class="autopsy">${exerciseImg(x.title,'ex-thumb ex-thumb-lg')}<div><b>${esc(x.title)}</b> — <span class="cause">${esc(x.cause)}</span><p>${esc(x.evidence)}</p><p><b>Fix:</b> ${esc(x.fix)}</p><small>${esc(x.timeline)}</small></div></div>`).join(''):'<p>No plateau to autopsy. Keep progressing.</p>';
  const top=[...r.lifts].sort((x,y)=>y.last-x.last)[0];
  if(top){const L=attemptLadder(top);
-  $('ladder').innerHTML=`<p><b>${esc(top.title)}</b> · e1RM ${top.last.toFixed(1)}kg${top.plateau?' · plateaued — third attempt capped at 100%':''}</p><div class="ladder">${[['Opener',L.opener],['Second',L.second],['Third',L.third],['Stretch',L.stretch]].map(([n,v])=>`<div><small>${n}</small><b>${v}kg</b></div>`).join('')}</div>`;
-  $('ramp').textContent='Warm-up ramp to opener: '+warmupRamp(L.opener).map(s=>`${s.weight}kg × ${s.reps} (${s.label})`).join('  →  ')+'  →  '+L.opener+'kg × 1';
+  $('ladder').innerHTML=`<p><b>${esc(top.title)}</b> · e1RM ${top.last.toFixed(1)}kg${top.plateau?' · plateaued — third attempt capped at 100%':''}</p><div class="ladder">${[['Opener',L.opener],['Second',L.second],['Third',L.third],[top.plateau?'Stretch — none, capped':'Stretch',L.stretch]].map(([n,v])=>`<div><small>${n}</small><b>${v}kg</b></div>`).join('')}</div>`;
+  $('ramp').textContent='Warm-up ramp to opener: '+warmupRamp(L.opener,top.title).map(s=>`${s.weight}kg × ${s.reps} (${s.label})`).join('  →  ')+'  →  '+L.opener+'kg × 1';
  }
  $('split').innerHTML=sessionSplit(r).map(d=>`<div class="card split-day"><div class="wk">${esc(d.day)}</div><h3>${esc(d.focus)}</h3><p>${d.lifts.map(esc).join('<br>')||'—'}</p></div>`).join('');
 }
@@ -70,11 +71,14 @@ function render(workouts,src='demo'){
  $('tonnage').textContent=(r.tonnage/1000).toFixed(1)+' t';$('sets').textContent=r.sets+' working sets';
  $('pushpull').textContent=r.pushPull.toFixed(2)+' : 1';
  $('ppnote').textContent=r.pushPull>1.25?'Push-dominant — add rows/pulldowns':r.pushPull<0.8?'Pull-dominant — add pressing':'Balanced ✓';
+ const ins0=trainingInsights(workouts);
+ deloadActive=r.plateaus.length>=3||r.score<55||ins0.readiness.risk==='high'||$('readySel').value==='tired';
+ deloadReason=r.plateaus.length>=3?`${r.plateaus.length} plateaus, week 1 rebuild`:ins0.readiness.risk==='high'?'fatigue risk high':$('readySel').value==='tired'?'tired readiness':'coach score '+r.score;
  renderRx(r);renderInsights(workouts);renderCoach(r,workouts);
  $('plateaus').innerHTML=r.plateaus.length?r.plateaus.map(l=>`<div class="card alert">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>⚠ ${esc(l.title)}</b><p>e1RM flat at ${l.last.toFixed(1)}kg (${l.slope>=0?'+':''}${l.slope.toFixed(2)} kg/session, last 6).</p><p>${esc(rxOf(l).detail)}</p></div></div>`).join(''):'<div class="card">No plateaus detected 🎉</div>';
  $('calendar').innerHTML=calendarPlan(r).map((w,i)=>`<div class="card week ${w.cls}"><div class="wk">WEEK ${i+1} · ${w.date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div><h3>${w.name}</h3><div class="pct">${w.pct}%</div><small>of top loads · ${w.note}</small></div>`).join('');
  document.querySelector('#lifts tbody').innerHTML=r.lifts.map(l=>`<tr><td><div class="lift-cell">${exerciseImg(l.title,'ex-thumb ex-thumb-sm')}<div><b>${esc(l.title)}</b><br><small>${esc(l.muscle)}</small></div></div></td>
- <td>${l.last.toFixed(1)}kg</td><td class="${l.plateau?'flat':'up'}">${l.slope>=0?'+':''}${l.slope.toFixed(2)}kg ${l.plateau?'⚠ plateau':'↗'}</td>
+ <td>${l.last.toFixed(1)}kg</td><td class="${l.slope<0?'down':l.plateau?'flat':'up'}">${l.slope>=0?'+':''}${l.slope.toFixed(2)}kg ${l.plateau?'⚠ plateau':l.slope<0?'↘ declining':l.slope>0?'↗':'→'}</td>
  <td>${l.gain>=0?'+':''}${l.gain.toFixed(1)}%</td><td>${l.forecast.toFixed(1)}kg</td><td><b>${rxOf(l).action}:</b> ${esc(rxOf(l).detail)}<br><small>${rxOf(l).load}kg × ${rxOf(l).reps} × ${rxOf(l).sets} sets</small></td></tr>`).join('');
  const max=Math.max(...Object.values(r.muscle),1);
  $('muscles').innerHTML=Object.entries(r.muscle).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="bar"><span>${esc(m)}</span><i style="width:${Math.max(3,v/max*100)}%"></i><span>${(v/1000).toFixed(1)}t</span></div>`).join('');
@@ -133,10 +137,20 @@ $('dlIcs').onclick=()=>{
  dl('plateaubreaker-deload-plan.ics',new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//PlateauBreaker//EN\r\n${ev}\r\nEND:VCALENDAR`],{type:'text/calendar'}));
 };
 $('dlCard').onclick=()=>$('shareCard').toBlob(b=>dl('plateaubreaker-progress.png',b),'image/png');
-$('shareBtn').onclick=async()=>{const c=$('shareCard');
- c.toBlob(async b=>{const f=new File([b],'plateaubreaker-progress.png',{type:'image/png'});
-  if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'My PlateauBreaker progress'});
-  else dl('plateaubreaker-progress.png',b)});};
+$('shareBtn').onclick=async()=>{const btn=$('shareBtn'),msg=$('shareMsg'),c=$('shareCard');
+ btn.disabled=true;btn.textContent='Sharing…';msg.textContent='Preparing your progress card…';
+ const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+ const fallback=async(note)=>{dl('plateaubreaker-progress.png',blob);
+  try{await navigator.clipboard.writeText(location.href);msg.textContent=note+' Card downloaded and link copied — paste it anywhere.'}
+  catch{msg.textContent=note+' Card downloaded — attach it anywhere.'}};
+ try{
+  const f=new File([blob],'plateaubreaker-progress.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'My PlateauBreaker progress',text:'My PlateauBreaker coach score: '+(current?.score??'')+'/100'});msg.textContent='✅ Shared.'}
+  else if(navigator.share){await navigator.share({title:'My PlateauBreaker progress',text:'My PlateauBreaker coach score: '+(current?.score??'')+'/100',url:location.href});msg.textContent='✅ Shared. Use “Download progress card” for the image.'}
+  else await fallback('Share sheet unavailable in this browser.');
+ }catch(e){ if(e?.name==='AbortError')msg.textContent='Share cancelled — your card is still here, or download it below.';
+  else await fallback('Sharing failed here.'); }
+ btn.disabled=false;btn.textContent='↗ Share';};
 async function loadReal(){
  const r=await fetch('/api/hevy');if(!r.ok)throw 0;const d=await r.json();
  $('connectBtn').textContent='Connected ✓';

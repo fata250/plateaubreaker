@@ -39,6 +39,7 @@
    <label>Readiness <select id="readySel"><option value="normal">Normal</option><option value="fresh">Fresh</option><option value="tired">Tired</option></select></label>
    <label>Load step <select id="incSel"><option value="1.25">1.25kg</option><option value="2.5" selected>2.5kg</option><option value="5">5kg</option></select></label>
   </div>
+  <small id="deloadNote" class="msg" role="status"></small>
   <div id="rxList"></div>
   <small id="plateNote" class="msg"></small>
   <div class="actions">
@@ -58,7 +59,7 @@
  <h2>Test day — attempt ladder &amp; warm-up</h2>
  <figure class="photo banner-photo"><img src="images/test-day.webp" alt="Athlete chalking hands over a loaded barbell before a max attempt" width="1600" height="900" loading="lazy"><figcaption>Fig. 3 — Test day: opener, second, third. No guessing under the bar.</figcaption></figure>
  <div class="card"><div id="ladder"></div><p class="ramp" id="ramp"></p></div>
- <h2>Your 3-day split</h2>
+ <h2>Your 3-day split</h2><p class="msg">All diagnosed lifts are placed below. Training 4.0 sessions/week? Repeat Day 1 as the optional 4th session — that is how the 3-day split matches a 4-session week.</p>
  <div class="grid" id="split"></div>
  <h2>Consistency &amp; readiness</h2>
  <div class="grid stats">
@@ -93,6 +94,7 @@
   <div class="actions">
    <button id="dlCard" class="primary">⬇ Download progress card</button>
    <button id="shareBtn">↗ Share</button>
+   <small id="shareMsg" class="msg" role="status" aria-live="polite"></small>
   </div>
  </div>
 </main>

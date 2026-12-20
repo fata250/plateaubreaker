@@ -7,6 +7,10 @@ const PLATEAU_DIAGNOSES = {
 };
 
 function classifyMuscle(lift) {
+  const t = lift.title?.toLowerCase() || '';
+  if (/romanian|squat|leg press|lunge|calf/.test(t)) return 'legs';
+  if (/deadlift|row|pulldown|pull.?up|curl/.test(t)) return 'pull';
+  if (/bench|overhead|lateral|triceps|pushdown|dip|fly/.test(t)) return 'push';
   const m = lift.muscle?.toLowerCase() || '';
   if (/chest|tricep|shoulder|upper|front|press|delt|pec|incline|decline|cable|fly|crossover|pump|pushup|overhead/i.test(m)) {
     return 'push';
@@ -17,8 +21,9 @@ function classifyMuscle(lift) {
   return 'legs';
 }
 
-function warmupRamp(loadKg) {
-  if (loadKg <= 20) return [{ weight: 20, reps: 10, label: 'bar' }];
+function warmupRamp(loadKg, title='') {
+  const machine=/leg press|cable|machine|dumbbell|pulldown|pushdown|curl/i.test(title);
+  if (loadKg <= 20) return [{ weight: loadKg, reps: 10, label: machine?'easy':'bar' }];
   if (!loadKg || loadKg < 20) loadKg = 20;
   
   const steps = [
@@ -28,12 +33,12 @@ function warmupRamp(loadKg) {
     { pct: 87, reps: 1 }
   ];
   
-  const warmup = [{ weight: 20, reps: 10, label: 'bar' }];
+  const warmup = machine ? [] : [{ weight: 20, reps: 10, label: 'bar' }];
   
   for (const step of steps) {
     const weight = Math.round((loadKg * step.pct / 100) / 2.5) * 2.5;
     if (weight >= loadKg) break;
-    if (weight <= warmup[warmup.length - 1].weight) continue;
+    if (warmup.length && weight <= warmup[warmup.length - 1].weight) continue;
     warmup.push({ weight, reps: step.reps, label: `${step.pct}%` });
   }
   
@@ -48,12 +53,12 @@ function attemptLadder(lift) {
   const opener = calc(92);
   const second = calc(97);
   const third = lift.plateau ? calc(100) : calc(101);
-  const stretch = calc(104);
+  const stretch = lift.plateau ? third : calc(104);
   
   return { opener, second, third, stretch };
 }
 
-function plateauAutopsy(r, insights) {
+function plateauAutopsy(r, insights, prescriptionFor=null) {
   const plateaus = r.plateaus || [];
   const lifts = r.lifts || [];
   
@@ -109,6 +114,15 @@ function plateauAutopsy(r, insights) {
       timeline = 'Expected movement in 1 week';
     }
     
+    if (prescriptionFor) {
+      const rx = prescriptionFor(lift);
+      const advice = /fatigue/i.test(cause) ? 'Cut volume this week and keep every set crisp.'
+        : /volume/i.test(cause) ? 'Add weekly sets for this muscle over the next 3 weeks.'
+        : /load jumps/i.test(cause) ? 'Use smaller load jumps and pause reps until e1RM moves.'
+        : /inconsistent/i.test(cause) ? 'Restore a steady weekly frequency for this lift.'
+        : 'Change the stimulus: pause reps and back-off sets until e1RM moves.';
+      fix = `Next session: ${rx.action} ${rx.load}kg × ${rx.reps} × ${rx.sets} sets. ${advice}`;
+    }
     return { title: lift.title, cause, evidence, fix, timeline };
   });
 }
@@ -159,7 +173,7 @@ function coachBriefing(r, insights) {
 
 function sessionSplit(r) {
   const lifts = r.lifts || [];
-  const sorted = [...lifts].sort((a, b) => (a.gain || 0) - (b.gain || 0)).slice(0, 9);
+  const sorted = [...lifts].sort((a, b) => (b.volume || 0) - (a.volume || 0));
   
   const pushLifts = [];
   const pullLifts = [];
@@ -187,7 +201,7 @@ function sessionSplit(r) {
   const day3 = {
     day: 'Day 3',
     focus: legLifts.length > 0 ? 'Legs + Core' : 'Active Recovery',
-    lifts: legLifts.map(l => l.title)
+    lifts: [...legLifts.map(l => l.title), 'Core finisher — 3 × 12 cable crunch / dead bug']
   };
   
   return [day1, day2, day3];

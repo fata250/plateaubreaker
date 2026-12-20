@@ -79,3 +79,5 @@ canvas{max-width:100%;height:auto}
 .data-box li{margin:.35rem 0}
 main .card p{margin:.5rem 0}
 footer a,header nav a{color:inherit}
+
+.down{color:var(--signal);font-weight:700}.tag.deload,.tag.recover{border-color:var(--signal);color:var(--signal)}

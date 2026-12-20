@@ -202,53 +202,34 @@ export function trainingInsights(workouts) {
 
 export function adjustPrescription(lift, settings) {
   const inc = settings.increment ?? 2.5;
-  const { action, load: baseLoad, sets: baseSets, reps: baseReps, detail: baseDetail = '' } = lift.rx;
-  let load = baseLoad;
-  let sets = baseSets;
-  let reps = baseReps;
+  const topW = lift.sessions?.at(-1)?.topWeight || lift.rx.load;
+  let { action, load, sets, reps } = lift.rx;
   const notes = [];
-
-  // goal adjustments
+  if (action === 'Push') load = topW + inc; // load step actually drives the push
   switch (settings.goal) {
-    case 'strength':
-      reps = Math.max(3, reps - 2);
-      notes.push('Adjusted for strength.');
-      break;
-    case 'hypertrophy':
-      reps += 2;
-      sets += 1;
-      load *= 0.925;
-      notes.push('Adjusted for hypertrophy.');
-      break;
-    case 'balanced':
-      
-      break;
+    case 'strength': reps = Math.max(3, reps - 2); notes.push('Adjusted for strength.'); break;
+    case 'hypertrophy': reps += 2; sets += 1; load *= 0.925; notes.push('Adjusted for hypertrophy.'); break;
   }
-
-  // readiness adjustments
   switch (settings.readiness) {
-    case 'tired':
-      load *= 0.925;
-      sets = Math.max(2, sets - 1);
-      notes.push('Load reduced for tired readiness.');
-      break;
-    case 'fresh':
-      if (/push/i.test(action)) load += inc;
-      
-      break;
-    case 'normal':
-      
-      break;
+    case 'tired': load *= 0.925; sets = Math.max(2, sets - 1); notes.push('Load reduced for tired readiness.'); break;
+    case 'fresh': if (action === 'Push') notes.push('Fresh — full load step applied.'); break;
   }
-
-  // round load to nearest increment
+  if (settings.deload) {
+    load = topW * 0.75; sets = 3; reps = 8; action = 'Deload';
+    notes.length = 0; notes.push('Deload week: 75% of last top load, no pushing.');
+  }
   load = Math.round(load / inc) * inc;
-
-  let detail = ((baseDetail ? baseDetail + ' ' : '') + notes.join(' '))
-    .replace(/\d+(?:\.\d+)?kg × \d+/, `${load}kg × ${reps}`)
-    .replace(/(Hold |at |→ )\d+(?:\.\d+)?kg/, `$1${load}kg`);
-  if (!detail.includes(`${load}kg`)) detail = `${load}kg × ${reps} × ${sets} sets. ` + detail;
-  return { action, load, sets, reps, detail };
+  load = Number(load.toFixed(2));
+  const delta = Number((load - topW).toFixed(2));
+  const deltaText = delta > 0 ? `Add +${delta}kg → ${load}kg` : delta < 0 ? `${load}kg (${delta}kg vs last top ${topW}kg)` : `Hold ${load}kg`;
+  let detail;
+  if (action === 'Push') detail = `${deltaText} × ${reps}. Projected e1RM in 8 sessions: ${(lift.forecast||lift.last).toFixed(1)}kg.`;
+  else if (action === 'Deload') detail = `${deltaText} × ${reps} — technique volume, leave 4 reps in reserve.`;
+  else if (action === 'Recover') detail = `Trend is down (${lift.slope.toFixed(2)}kg/session) — rebuild at ${deltaText} × ${reps}, leave 2 reps in reserve.`;
+  else if (action === 'Break plateau') detail = `Pause reps 2s at ${deltaText} × ${reps}, then 2 back-off sets.`;
+  else detail = `${deltaText}, add 1 rep to top set before adding weight.`;
+  if (notes.length) detail += ' ' + notes.join(' ');
+  return { action, load, sets, reps, detail, delta, topWeight: topW };
 }
 
 export function diagnosisCsv(analysis, settings) {

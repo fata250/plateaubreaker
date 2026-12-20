@@ -25,6 +25,7 @@ export function analyze(workouts){
    const topW=s.at(-1)?.topWeight||last*0.8;
    if(plateau)rx={action:'Break plateau',load:Math.round(topW*0.85/2.5)*2.5,sets:4,reps:8,detail:`Pause reps 2s at ${Math.round(topW*0.85/2.5)*2.5}kg × 8, then 2 back-off sets. Deload in 2 weeks if e1RM stays flat.`};
    else if(sl>0.8)rx={action:'Push',load:Math.round((topW+2.5)/2.5)*2.5,sets:4,reps:6,detail:`Add +2.5kg → ${Math.round((topW+2.5)/2.5)*2.5}kg × 6. Projected e1RM in 8 sessions: ${forecast.toFixed(1)}kg.`};
+   else if(sl<0)rx={action:'Recover',load:Math.round(topW*0.9/2.5)*2.5,sets:3,reps:8,detail:`Trend is down (${sl.toFixed(2)}kg/session) — rebuild at ${Math.round(topW*0.9/2.5)*2.5}kg × 8, leave 2 reps in reserve.`};
    else rx={action:'Build',load:Math.round(topW/2.5)*2.5,sets:4,reps:8,detail:`Hold ${Math.round(topW/2.5)*2.5}kg, add 1 rep to top set before adding weight.`};
    return{...l,slope:sl,plateau,rpeTrend,gain:first?((last-first)/first*100):0,last,forecast,rx};
  }).sort((a,b)=>b.volume-a.volume);
